@@ -1,0 +1,77 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/ast-graph-core",
+    "crates/ast-graph-parse",
+    "crates/ast-graph-resolve",
+    "crates/ast-graph-storage",
+    "crates/ast-graph-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license-file = "LICENSE"
+repository = "https://github.com/emtyty/ast-graph"
+
+[workspace.dependencies]
+# Core
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+
+# Hashing
+sha2 = "0.10"
+rustc-hash = "2"
+
+# Regex (already pulled in transitively by tree-sitter; declared here so
+# crates can use it directly without re-pulling).
+regex = "1"
+
+# Tree-sitter
+tree-sitter = "0.25"
+
+# SQLite
+rusqlite = { version = "0.31", features = ["bundled"] }
+
+# FalkorDB (Redis-module graph database, OpenCypher).
+# Pinned to upstream main at 5e2646c (feat(builder): expose TCP keepalive
+# / TcpSettings, #189) — newer than the 0.2.1 crates.io release and needed
+# for TLS + TCP-keepalive fixes. Swap back to a crates.io version once the
+# next release ships.
+falkordb = { git = "https://github.com/FalkorDB/falkordb-rs", rev = "5e2646c", features = ["tokio"] }
+tokio = { version = "1", features = ["rt", "macros"] }
+
+# CLI
+clap = { version = "4", features = ["derive", "env"] }
+
+# File walking
+walkdir = "2"
+ignore = "0.4"
+
+# Parallelism
+rayon = "1.10"
+
+# Progress
+indicatif = "0.17"
+
+# Tracing
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[profile.dist]
+inherits = "release"
+lto = "thin"
+
+[workspace.metadata.dist]
+cargo-dist-version = "0.31.0"
+ci = "github"
+installers = ["shell", "powershell"]
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+]
+install-updater = false
